@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeetStream AI</title>
+<meta name="description" content="MeetStream AI connects agents directly to live video calls through a unified API so they can listen, speak, and take action.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+:root{
+  --ground:#ECEEF1;
+  --surface:#FFFFFF;
+  --surface-2:#F5F6F8;
+  --ink:#0E1418;
+  --ink-2:#3C4A54;
+  --slate:#5A6B78;
+  --rule:#D3D8DE;
+  --rule-soft:#E3E7EB;
+  --accent:#D6382E;
+  --accent-ink:#FFFFFF;
+  --accent-wash:rgba(214,56,46,.09);
+  --good:#1F7A55;
+  --shadow:0 1px 2px rgba(14,20,24,.05), 0 12px 28px -18px rgba(14,20,24,.35);
+  --display:"Archivo","Archivo Expanded",'Helvetica Neue',Arial,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,'SF Mono',Menlo,monospace;
+  --gutter:clamp(20px,5vw,64px);
+  --maxw:1180px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0D1215;
+    --surface:#151C21;
+    --surface-2:#1B242A;
+    --ink:#E9EEF1;
+    --ink-2:#B4C1C9;
+    --slate:#8496A1;
+    --rule:#2A353C;
+    --rule-soft:#212B31;
+    --accent:#FF5A4D;
+    --accent-ink:#160705;
+    --accent-wash:rgba(255,90,77,.12);
+    --good:#48C08C;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 18px 40px -22px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0D1215;
+  --surface:#151C21;
+  --surface-2:#1B242A;
+  --ink:#E9EEF1;
+  --ink-2:#B4C1C9;
+  --slate:#8496A1;
+  --rule:#2A353C;
+  --rule-soft:#212B31;
+  --accent:#FF5A4D;
+  --accent-ink:#160705;
+  --accent-wash:rgba(255,90,77,.12);
+  --good:#48C08C;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 18px 40px -22px rgba(0,0,0,.8);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--ink);
+  font-family:var(--body);
+  font-size:17px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+a{color:inherit}
+
+.wrap{max-width:var(--maxw);margin:0 auto;padding-inline:var(--gutter)}
+.band{border-top:1px solid var(--rule)}
+.band-inner{padding-block:clamp(56px,8vw,104px)}
+
+.eyebrow{
+  font-family:var(--mono);
+  font-size:12px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--slate);
+  margin:0;
+}
+h1,h2,h3{font-family:var(--display);font-variation-settings:"wdth" 118;text-wrap:balance;margin:0}
+h1{
+  font-size:clamp(40px,7.4vw,84px);
+  line-height:.98;
+  letter-spacing:-.015em;
+  font-weight:700;
+}
+h2{font-size:clamp(28px,3.8vw,44px);line-height:1.04;letter-spacing:-.01em;font-weight:700}
+h3{font-size:19px;line-height:1.25;font-weight:600;font-variation-settings:"wdth" 108}
+p{margin:0}
+.lede{font-size:clamp(18px,2vw,21px);line-height:1.5;color:var(--ink-2);max-width:60ch}
+.prose{color:var(--ink-2);max-width:62ch}
+
+/* ---------- masthead ---------- */
+.masthead{
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+  padding-block:20px;
+}
+.mark{display:flex;align-items:baseline;gap:9px;font-family:var(--display);font-variation-settings:"wdth" 122;font-weight:700;letter-spacing:.02em;font-size:17px;text-decoration:none}
+.mark .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;transform:translateY(-1px)}
+.mark .thin{font-weight:400;color:var(--slate)}
+.nav{display:flex;align-items:center;gap:clamp(16px,2.4vw,30px);font-size:14.5px}
+.nav a{color:var(--ink-2);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.nav .hide-sm{display:inline}
+@media (max-width:660px){.nav .hide-sm{display:none}}
+
+.btn{
+  display:inline-flex;align-items:center;gap:9px;
+  font-family:var(--mono);font-size:13px;letter-spacing:.04em;text-transform:uppercase;
+  text-decoration:none;border:1px solid var(--ink);color:var(--ink);
+  background:transparent;padding:10px 16px;border-radius:2px;cursor:pointer;
+  white-space:nowrap;
+  transition:background .16s ease,color .16s ease,border-color .16s ease;
+}
+@media (max-width:560px){
+  .masthead .btn{padding:9px 12px;font-size:11.5px;letter-spacing:.02em}
+  .masthead .nav a:not(.btn){display:none}
+  .mark{font-size:15px}
+}
+.btn:hover{background:var(--ink);color:var(--ground)}
+.btn-accent{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn-accent:hover{background:var(--ink);border-color:var(--ink);color:var(--ground)}
+
+/* ---------- hero ---------- */
+.hero{padding-block:clamp(40px,7vw,78px) clamp(28px,4vw,44px)}
+.hero .eyebrow{margin-bottom:22px}
+.hero h1{max-width:15ch}
+.hero-body{
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+  gap:clamp(24px,4vw,56px);align-items:end;margin-top:clamp(24px,3vw,34px);
+}
+@media (max-width:820px){.hero-body{grid-template-columns:1fr;align-items:start}}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.hero-note{font-family:var(--mono);font-size:12.5px;color:var(--slate);margin-top:16px}
+
+/* ---------- console ---------- */
+.console{
+  background:var(--surface);
+  border:1px solid var(--rule);
+  border-radius:4px;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  margin-bottom:clamp(48px,7vw,86px);
+}
+.console-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:13px 18px;border-bottom:1px solid var(--rule-soft);background:var(--surface-2);
+}
+.tally{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.tally .lamp{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--accent-wash)}
+.tally .meeting{color:var(--slate);letter-spacing:.02em;text-transform:none;font-size:12.5px}
+@media (max-width:560px){.tally .meeting{display:none}}
+.readout{font-family:var(--mono);font-size:12px;color:var(--slate);font-variant-numeric:tabular-nums;display:flex;gap:14px;align-items:center}
+.readout b{font-weight:500;color:var(--ink-2)}
+
+.console-grid{display:grid;grid-template-columns:210px minmax(0,1fr) 250px}
+@media (max-width:900px){.console-grid{grid-template-columns:1fr}}
+.col{padding:16px 18px;min-width:0}
+.col + .col{border-left:1px solid var(--rule-soft)}
+@media (max-width:900px){.col + .col{border-left:0;border-top:1px solid var(--rule-soft)}}
+.col-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--slate);margin-bottom:14px}
+
+.roster{display:flex;flex-direction:column;gap:9px;margin:0;padding:0;list-style:none}
+.who{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-2)}
+.av{
+  width:28px;height:28px;border-radius:3px;flex:none;
+  display:grid;place-items:center;
+  font-family:var(--mono);font-size:11px;letter-spacing:.02em;
+  background:var(--surface-2);color:var(--slate);border:1px solid var(--rule-soft);
+}
+.who.is-agent{color:var(--ink)}
+.who.is-agent .av{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.who .tag{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-left:auto}
+.who.speaking{color:var(--ink)}
+.who.speaking .av{border-color:var(--ink-2)}
+.who.is-agent.speaking .av{box-shadow:0 0 0 3px var(--accent-wash)}
+
+.transcript{
+  display:flex;flex-direction:column;gap:13px;
+  min-height:206px;
+}
+.line{opacity:0;transform:translateY(7px);transition:opacity .4s ease,transform .4s ease}
+.line.is-in{opacity:1;transform:none}
+.line .name{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--slate);display:block;margin-bottom:3px}
+.line p{font-size:15px;line-height:1.45;color:var(--ink-2)}
+.line.agent .name{color:var(--accent)}
+.line.agent p{color:var(--ink);border-left:2px solid var(--accent);padding-left:11px;margin-left:-13px}
+
+.chip{
+  display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;
+  background:var(--accent-wash);color:var(--accent);
+  padding:5px 9px;border-radius:2px;
+  opacity:0;transform:translateY(7px);transition:opacity .4s ease,transform .4s ease;
+}
+.chip.is-in{opacity:1;transform:none}
+
+.log{display:flex;flex-direction:column;gap:8px;font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
+.log .row{
+  display:flex;align-items:baseline;gap:9px;
+  opacity:0;transform:translateY(7px);transition:opacity .35s ease,transform .35s ease;
+  color:var(--ink-2);
+}
+.log .row.is-in{opacity:1;transform:none}
+.log .row .ok{color:var(--good);flex:none}
+.log .row .ms{margin-left:auto;color:var(--slate);flex:none}
+.log .call{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.console-foot{
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  border-top:1px solid var(--rule-soft);padding:12px 18px;background:var(--surface-2);
+}
+.meter{flex:1 1 220px;min-width:160px;height:30px;display:block}
+.foot-label{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--slate);min-width:15ch}
+.foot-label b{font-weight:500;color:var(--ink-2)}
+.replay{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+  background:transparent;border:1px solid var(--rule);color:var(--slate);
+  padding:6px 12px;border-radius:2px;cursor:pointer;
+  transition:color .16s ease,border-color .16s ease;
+}
+.replay:hover{color:var(--ink);border-color:var(--ink-2)}
+
+/* ---------- signal chain ---------- */
+.chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:clamp(16px,2.4vw,30px);align-items:stretch;margin-top:clamp(30px,4vw,44px)}
+@media (max-width:880px){
+  .chain{grid-template-columns:1fr;gap:0}
+  .arrow{display:none}
+}
+.stage{display:flex;flex-direction:column;gap:12px}
+@media (max-width:880px){
+  .stage{padding-block:26px}
+  .stage + .stage{border-top:1px solid var(--rule-soft)}
+}
+.stage .num{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--accent)}
+.stage p{font-size:15.5px;color:var(--ink-2);line-height:1.55}
+.stage ul{margin:4px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.stage li{font-family:var(--mono);font-size:12px;color:var(--slate);display:flex;gap:8px}
+.stage li::before{content:"—";color:var(--rule);flex:none}
+.arrow{align-self:center;color:var(--rule);font-size:20px;line-height:1;user-select:none}
+
+/* ---------- platforms ---------- */
+.two-col{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,5vw,64px)}
+@media (max-width:880px){.two-col{grid-template-columns:1fr}}
+.platforms{display:flex;flex-direction:column;margin:0;padding:0;list-style:none;border-top:1px solid var(--rule-soft)}
+.platforms li{
+  display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  padding:14px 0;border-bottom:1px solid var(--rule-soft);
+}
+.platforms .name{font-family:var(--display);font-variation-settings:"wdth" 110;font-weight:600;font-size:16px;min-width:11.5ch}
+.platforms .how{font-family:var(--mono);font-size:12px;color:var(--slate)}
+.platforms .state{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--good)}
+.platforms .state.beta{color:var(--slate)}
+
+/* ---------- code ---------- */
+.code{
+  background:var(--surface);border:1px solid var(--rule);border-radius:4px;
+  overflow:hidden;box-shadow:var(--shadow);
+}
+.code header{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:11px 16px;border-bottom:1px solid var(--rule-soft);background:var(--surface-2);
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);
+}
+.code pre{margin:0;padding:18px 16px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.75;color:var(--ink-2);-moz-tab-size:2;tab-size:2}
+.code .k{color:var(--accent)}
+.code .c{color:var(--slate)}
+.code .s{color:var(--good)}
+
+/* ---------- specs ---------- */
+.specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule-soft);border:1px solid var(--rule-soft)}
+@media (max-width:760px){.specs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.spec{background:var(--ground);padding:22px 18px;display:flex;flex-direction:column;gap:6px}
+.spec .fig{font-family:var(--display);font-variation-settings:"wdth" 112;font-weight:700;font-size:clamp(26px,3.4vw,36px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.spec .cap{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;color:var(--slate)}
+
+/* ---------- close ---------- */
+.close{display:flex;flex-direction:column;gap:22px;align-items:flex-start}
+.close h2{max-width:16ch}
+footer{border-top:1px solid var(--rule);padding-block:26px 34px}
+.foot-row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--slate)}
+.foot-row a{text-decoration:none}
+.foot-row a:hover{color:var(--ink-2)}
+.foot-links{display:flex;gap:18px;flex-wrap:wrap}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="masthead">
+    <a class="mark" href="#top"><span class="dot" aria-hidden="true"></span>MEETSTREAM<span class="thin">AI</span></a>
+    <nav class="nav" aria-label="Primary">
+      <a class="hide-sm" href="#chain">Platform</a>
+      <a class="hide-sm" href="#platforms">Coverage</a>
+      <a href="#quickstart">Docs</a>
+      <a class="btn" href="#quickstart">Get an API key</a>
+    </nav>
+  </header>
+</div>
+
+<main id="top">
+  <div class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Real-time agent infrastructure</p>
+      <h1>Bring AI into every meeting.</h1>
+      <div class="hero-body">
+        <p class="lede">MeetStream AI connects agents directly to live video calls through a unified API so they can listen, speak, and take action.</p>
+        <div>
+          <div class="hero-cta">
+            <a class="btn btn-accent" href="#quickstart">Start building</a>
+            <a class="btn" href="#chain">See how it works</a>
+          </div>
+          <p class="hero-note">One endpoint · Zoom, Meet, Teams, Webex, SIP</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="console" aria-label="Example call: an agent joining a live meeting">
+      <div class="console-bar">
+        <div class="tally"><span class="lamp" id="lamp" aria-hidden="true"></span><span>Live</span><span class="meeting">Acme &times; Northwind &mdash; renewal review</span></div>
+        <div class="readout"><span id="status">connecting&hellip;</span><span><b id="clock">00:00</b></span></div>
+      </div>
+
+      <div class="console-grid">
+        <div class="col">
+          <div class="col-label">In the room</div>
+          <ul class="roster">
+            <li class="who" data-who="dana"><span class="av">DW</span>Dana Whitfield</li>
+            <li class="who" data-who="priya"><span class="av">PR</span>Priya Raman</li>
+            <li class="who" data-who="marc"><span class="av">MO</span>Marc Ozuna</li>
+            <li class="who is-agent" data-who="agent" id="agentRow"><span class="av">AI</span>Renewal Agent<span class="tag">bot</span></li>
+          </ul>
+        </div>
+
+        <div class="col">
+          <div class="col-label">Transcript &mdash; streaming, diarized</div>
+          <div class="transcript">
+            <div class="line" data-line="1"><span class="name">Dana Whitfield</span><p>&hellip;so we can't sign until security signs off on the review.</p></div>
+            <div class="line" data-line="2"><span class="name">Priya Raman</span><p>Can you send the SOC 2 report and put something on the calendar with legal for Thursday?</p></div>
+            <div class="line agent" data-line="3"><span class="name">Renewal Agent</span><p>Sending the SOC 2 report now, and I've put Thursday at 10:00 on the calendar with legal. Anything else for that invite?</p></div>
+            <div class="chip" id="intent">intent detected &middot; schedule_followup &middot; 0.96</div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="col-label">Actions taken</div>
+          <div class="log">
+            <div class="row" data-act="1"><span class="ok">&#10003;</span><span class="call">files.share soc2.pdf</span><span class="ms">210 ms</span></div>
+            <div class="row" data-act="2"><span class="ok">&#10003;</span><span class="call">calendar.createEvent</span><span class="ms">340 ms</span></div>
+            <div class="row" data-act="3"><span class="ok">&#10003;</span><span class="call">crm.logCall</span><span class="ms">180 ms</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="console-foot">
+        <canvas class="meter" id="meter" aria-hidden="true"></canvas>
+        <div class="foot-label">Speaking: <b id="speaker">&mdash;</b></div>
+        <button class="replay" id="replay" type="button">Replay</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="band" id="chain">
+    <div class="wrap band-inner">
+      <p class="eyebrow">The signal chain</p>
+      <h2 style="margin-top:14px;max-width:20ch">Three things an agent needs in a meeting.</h2>
+      <div class="chain">
+        <div class="stage">
+          <span class="num">01 &mdash; LISTEN</span>
+          <h3>Audio in, structured out</h3>
+          <p>Every participant's audio arrives as a separate stream. You get speaker-labelled transcript deltas over a WebSocket while people are still talking &mdash; not a file after the call ends.</p>
+          <ul><li>Per-speaker diarization</li><li>Partial + final tokens</li><li>Raw PCM if you want it</li></ul>
+        </div>
+        <div class="arrow" aria-hidden="true">&rarr;</div>
+        <div class="stage">
+          <span class="num">02 &mdash; SPEAK</span>
+          <h3>The agent has a voice</h3>
+          <p>Push audio or text back and the agent speaks into the room like anyone else. It yields when a person starts talking and picks the thread back up when they stop.</p>
+          <ul><li>Barge-in and turn-taking</li><li>Bring your own TTS</li><li>Text chat as a fallback</li></ul>
+        </div>
+        <div class="arrow" aria-hidden="true">&rarr;</div>
+        <div class="stage">
+          <span class="num">03 &mdash; ACT</span>
+          <h3>Work that outlives the call</h3>
+          <p>Wire the transcript to your tools and the agent books the meeting, shares the file, and updates the record before anyone has left the room.</p>
+          <ul><li>Tool calls mid-meeting</li><li>Webhooks per utterance</li><li>Signed recap on hangup</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="platforms">
+    <div class="wrap band-inner">
+      <div class="two-col">
+        <div>
+          <p class="eyebrow">Coverage</p>
+          <h2 style="margin-top:14px">One API, every room.</h2>
+          <p class="prose" style="margin-top:18px">Each platform has its own bot SDK, its own audio format, and its own review process. MeetStream absorbs that. You send a meeting link; we handle the join, the media, and the permissions, and hand you one event stream that looks the same everywhere.</p>
+        </div>
+        <ul class="platforms">
+          <li><span class="name">Zoom</span><span class="how">native bot &middot; raw audio</span><span class="state">GA</span></li>
+          <li><span class="name">Google Meet</span><span class="how">native bot &middot; raw audio</span><span class="state">GA</span></li>
+          <li><span class="name">Teams</span><span class="how">native bot &middot; raw audio</span><span class="state">GA</span></li>
+          <li><span class="name">Webex</span><span class="how">native bot</span><span class="state">GA</span></li>
+          <li><span class="name">SIP / PSTN</span><span class="how">dial-in &middot; dial-out</span><span class="state beta">Beta</span></li>
+          <li><span class="name">Anything else</span><span class="how">headless browser fallback</span><span class="state beta">Beta</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="quickstart">
+    <div class="wrap band-inner">
+      <div class="two-col">
+        <div>
+          <p class="eyebrow">Quickstart</p>
+          <h2 style="margin-top:14px">Ten lines to a seat at the table.</h2>
+          <p class="prose" style="margin-top:18px">Send a meeting URL, open the socket, and you're in the room. Transcript deltas arrive as people speak; anything you write to the socket is spoken aloud.</p>
+          <div class="hero-cta" style="margin-top:26px">
+            <a class="btn btn-accent" href="#quickstart">Get an API key</a>
+            <a class="btn" href="#quickstart">Read the docs</a>
+          </div>
+        </div>
+        <div class="code">
+          <header><span>join.ts</span><span>node 20+</span></header>
+<pre><code><span class="c">// put an agent in a live call</span>
+<span class="k">const</span> call = <span class="k">await</span> meetstream.calls.join({
+  url: <span class="s">"https://zoom.us/j/8142093117"</span>,
+  displayName: <span class="s">"Renewal Agent"</span>,
+  audio: <span class="s">"duplex"</span>,
+});
+
+call.on(<span class="s">"transcript"</span>, <span class="k">async</span> (turn) =&gt; {
+  <span class="k">if</span> (turn.isFinal) {
+    <span class="k">const</span> reply = <span class="k">await</span> agent.respond(turn);
+    <span class="k">if</span> (reply) call.say(reply);  <span class="c">// spoken in the room</span>
+  }
+});
+
+call.on(<span class="s">"ended"</span>, (recap) =&gt; crm.log(recap));</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap band-inner">
+      <div class="specs">
+        <div class="spec"><span class="fig">320<span style="font-size:.5em"> ms</span></span><span class="cap">Median speak-back latency</span></div>
+        <div class="spec"><span class="fig">42</span><span class="cap">Transcription languages</span></div>
+        <div class="spec"><span class="fig">99.95<span style="font-size:.5em">%</span></span><span class="cap">Join success, trailing 90 days</span></div>
+        <div class="spec"><span class="fig">SOC 2</span><span class="cap">Type II &middot; no default retention</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap band-inner close">
+      <p class="eyebrow">Get started</p>
+      <h2>Your agent is already useful. Give it a seat in the meeting.</h2>
+      <p class="prose">Free through 500 meeting minutes. No sales call unless you want one.</p>
+      <div class="hero-cta" style="margin-top:2px">
+        <a class="btn btn-accent" href="#quickstart">Start building</a>
+        <a class="btn" href="#platforms">Talk to an engineer</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-row">
+    <span>&copy; 2026 MeetStream AI</span>
+    <span class="foot-links">
+      <a href="#quickstart">Docs</a>
+      <a href="#platforms">Status</a>
+      <a href="#quickstart">Security</a>
+      <a href="#top">Privacy</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---- speaking meter ---------------------------------------------- */
+  var canvas = document.getElementById("meter");
+  var ctx = canvas.getContext("2d");
+  var BARS = 54;
+  var levels = new Array(BARS).fill(0);
+  var state = "idle";           // idle | remote | agent
+  var colors = { ink: "#3C4A54", accent: "#D6382E", rule: "#D3D8DE" };
+
+  function readColors() {
+    var cs = getComputedStyle(document.documentElement);
+    colors.ink = cs.getPropertyValue("--ink-2").trim() || colors.ink;
+    colors.accent = cs.getPropertyValue("--accent").trim() || colors.accent;
+    colors.rule = cs.getPropertyValue("--rule").trim() || colors.rule;
+  }
+
+  function sizeCanvas() {
+    var dpr = window.devicePixelRatio || 1;
+    var r = canvas.getBoundingClientRect();
+    canvas.width = Math.max(1, Math.round(r.width * dpr));
+    canvas.height = Math.max(1, Math.round(r.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function draw() {
+    var r = canvas.getBoundingClientRect();
+    var w = r.width, h = r.height, mid = h / 2;
+    ctx.clearRect(0, 0, w, h);
+    var step = w / BARS;
+    var bw = Math.max(1.5, step - 2);
+    for (var i = 0; i < BARS; i++) {
+      var v = levels[i];
+      var bh = Math.max(1.5, v * (h - 4));
+      ctx.fillStyle = v < 0.06 ? colors.rule : (state === "agent" ? colors.accent : colors.ink);
+      ctx.globalAlpha = v < 0.06 ? 1 : 0.25 + v * 0.75;
+      ctx.fillRect(i * step, mid - bh / 2, bw, bh);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  var phase = 0;
+  function tick() {
+    phase += 0.16;
+    var amp = state === "idle" ? 0 : (state === "agent" ? 0.82 : 0.6);
+    for (var i = 0; i < BARS - 1; i++) levels[i] = levels[i + 1];
+    var env = amp === 0 ? 0
+      : amp * (0.42 + 0.34 * Math.sin(phase) + 0.24 * Math.sin(phase * 2.7 + 1.1));
+    levels[BARS - 1] = Math.max(0, Math.min(1, env + (amp ? (Math.random() - 0.5) * 0.3 * amp : 0)));
+    draw();
+    raf = requestAnimationFrame(tick);
+  }
+
+  var raf = null;
+  readColors();
+  sizeCanvas();
+  window.addEventListener("resize", function () { sizeCanvas(); draw(); });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
+    readColors(); draw();
+  });
+
+  function setSpeaker(mode, label, key) {
+    state = mode;
+    document.getElementById("speaker").textContent = label;
+    var rows = document.querySelectorAll(".who");
+    for (var i = 0; i < rows.length; i++) rows[i].classList.remove("speaking");
+    if (key) {
+      var row = document.querySelector('.who[data-who="' + key + '"]');
+      if (row) row.classList.add("speaking");
+    }
+  }
+
+  /* ---- scripted sequence ------------------------------------------- */
+  var timers = [];
+  var ticker = null;
+  var statusEl = document.getElementById("status");
+  var clockEl = document.getElementById("clock");
+  var agentRow = document.getElementById("agentRow");
+  var intent = document.getElementById("intent");
+
+  function at(ms, fn) { timers.push(setTimeout(fn, ms)); }
+  function show(sel) { var n = document.querySelector(sel); if (n) n.classList.add("is-in"); }
+  function clock(s) { clockEl.textContent = "0" + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+
+  function reset() {
+    timers.forEach(clearTimeout); timers = [];
+    if (ticker) { clearInterval(ticker); ticker = null; }
+    var ins = document.querySelectorAll(".is-in");
+    for (var i = 0; i < ins.length; i++) ins[i].classList.remove("is-in");
+    agentRow.style.opacity = "0";
+    statusEl.textContent = "connecting…";
+    clock(0);
+    levels.fill(0);
+    setSpeaker("idle", "—");
+  }
+
+  function finalState() {
+    var all = document.querySelectorAll(".line, .chip, .log .row");
+    for (var i = 0; i < all.length; i++) all[i].classList.add("is-in");
+    agentRow.style.opacity = "1";
+    statusEl.textContent = "3 actions · 1.9 s";
+    clock(154);
+    setSpeaker("idle", "\u2014");
+    draw();
+  }
+
+  function run() {
+    reset();
+    if (reduce) { finalState(); return; }
+    if (!raf) raf = requestAnimationFrame(tick);
+
+    at(400,  function () { statusEl.textContent = "agent joining…"; });
+    at(900,  function () { agentRow.style.transition = "opacity .5s ease"; agentRow.style.opacity = "1"; statusEl.textContent = "joined · audio in 84 ms"; });
+    at(1400, function () { setSpeaker("remote", "Dana Whitfield", "dana"); });
+    at(1600, function () { show('.line[data-line="1"]'); });
+    at(3300, function () { setSpeaker("remote", "Priya Raman", "priya"); });
+    at(3500, function () { show('.line[data-line="2"]'); });
+    at(5600, function () { setSpeaker("idle", "—"); statusEl.textContent = "reasoning…"; });
+    at(5900, function () { intent.classList.add("is-in"); });
+    at(6600, function () { setSpeaker("agent", "Renewal Agent", "agent"); statusEl.textContent = "agent speaking"; });
+    at(6800, function () { show('.line[data-line="3"]'); });
+    at(7300, function () { show('.log .row[data-act="1"]'); });
+    at(7800, function () { show('.log .row[data-act="2"]'); });
+    at(8300, function () { show('.log .row[data-act="3"]'); });
+    at(9600, function () { setSpeaker("idle", "—"); statusEl.textContent = "3 actions · 1.9 s"; });
+
+    var t = 0;
+    clock(150);
+    ticker = setInterval(function () {
+      t += 1; clock(150 + t);
+      if (t > 12) { clearInterval(ticker); ticker = null; }
+    }, 1000);
+  }
+
+  reset();
+  document.getElementById("replay").addEventListener("click", run);
+
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) { run(); io.disconnect(); }
+    }, { threshold: 0.25 });
+    io.observe(document.querySelector(".console"));
+  } else { run(); }
+})();
+</script>
+</body>
+</html>
